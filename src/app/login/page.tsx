@@ -69,7 +69,6 @@ const Login = () => {
       }
 
       if (responese?.ok) {
-        // Wait a bit for session to be available, then check role
         setTimeout(async () => {
           try {
             const response = await fetch('/api/auth/session');
@@ -84,8 +83,7 @@ const Login = () => {
             }
             router.refresh();
           } catch (error) {
-            // Fallback to default home if session check fails
-            router.push("/home");
+            router.push("/");
             router.refresh();
           }
         }, 100);
@@ -117,7 +115,7 @@ const Login = () => {
             variants={formVariants}
             className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 md:p-8">
             <motion.div variants={containerVariants} className='mb-6'>
-              <label className='block text-gray-700 mb-2' htmlFor='email'>Email</label>
+              <label className='block text-gray-700 mb-2' htmlFor='email'>Enter</label>
               <input
                 name="email"
                 type='email'

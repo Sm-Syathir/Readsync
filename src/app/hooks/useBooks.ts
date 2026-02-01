@@ -1,9 +1,8 @@
-// hooks/useBooks.js
 "use client";
 import { useState, useEffect, useCallback } from 'react';
 import { addNotification } from '../lib/utils';
 
-// =========== Interfaces ===========
+
 export interface Book {
   id: number;
   title: string;
@@ -66,7 +65,6 @@ interface BorrowResponse {
   userId?: number;
 }
 
-// =========== Hook untuk semua buku ===========
 interface UseBooksResult {
   books: Book[];
   categories: string[];
@@ -129,7 +127,6 @@ export const useBooks = (): UseBooksResult => {
   return { books, categories, loading, error, refetch: fetchBooks };
 };
 
-// =========== Hook untuk semua kategori ===========
 interface UseAllCategoriesResult {
   categories: Category[];
   loading: boolean;
@@ -178,8 +175,6 @@ export const useAllCategories = (): UseAllCategoriesResult => {
 
   return { categories, loading, error, refetch: fetchCategories };
 };
-
-// =========== Hook untuk detail buku ===========
 interface UseBookDetailResult {
   book: Book | null;
   loading: boolean;
@@ -235,7 +230,6 @@ export const useBookDetail = (bookId: string | string[] | undefined): UseBookDet
   return { book, loading, error, refetch: fetchBook };
 };
 
-// =========== Hook untuk meminjam buku ===========
 interface UseBorrowBookResult {
   borrowBook: (bookId: number) => Promise<any>;
   loading: boolean;
@@ -339,7 +333,6 @@ export const useUserBorrows = (userId?: string | number): UseUserBorrowsResult =
           }
           bookInitials = bookInitials.toUpperCase();
 
-          // Calculate days left/overdue and fine
           let daysLeft = '';
           let fine = 0;
           const FINE_PER_DAY = 5000; // 5,000 per day
@@ -347,7 +340,6 @@ export const useUserBorrows = (userId?: string | number): UseUserBorrowsResult =
           if (borrow.due_date) {
             const dueDate = new Date(borrow.due_date);
             const today = new Date();
-            // Reset time to midnight for accurate day calculation
             today.setHours(0, 0, 0, 0);
             dueDate.setHours(0, 0, 0, 0);
 
@@ -355,14 +347,11 @@ export const useUserBorrows = (userId?: string | number): UseUserBorrowsResult =
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
             if (diffDays < 0 && borrow.status !== 'returned') {
-              // Book is overdue - calculate fine
               const overdueDays = Math.abs(diffDays);
               fine = overdueDays * FINE_PER_DAY;
               daysLeft = `${overdueDays} day${overdueDays > 1 ? 's' : ''} overdue`;
 
-              // Create notification for fine (only if fine > 0)
               if (fine > 0 && typeof window !== 'undefined') {
-                // Check if notification already exists for this borrow today
                 const notificationKey = `fine_notif_${borrow.id}_${new Date().toDateString()}`;
                 const lastNotification = localStorage.getItem(notificationKey);
 
@@ -376,7 +365,6 @@ export const useUserBorrows = (userId?: string | number): UseUserBorrowsResult =
                     fineAmount: fine
                   });
 
-                  // Mark that notification was created today
                   localStorage.setItem(notificationKey, 'true');
                 }
               }
@@ -387,7 +375,6 @@ export const useUserBorrows = (userId?: string | number): UseUserBorrowsResult =
             }
           }
 
-          // Format dates
           const formatDate = (dateStr: string | null): string => {
             if (!dateStr) return '-';
             const date = new Date(dateStr);
@@ -398,7 +385,6 @@ export const useUserBorrows = (userId?: string | number): UseUserBorrowsResult =
             });
           };
 
-          // Map status to English
           const statusMap: Record<string, string> = {
             'pending': 'Pending',
             'approved': 'Borrowed',
